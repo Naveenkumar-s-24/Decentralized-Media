@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo, useCallback } from "react";
 import { ThumbsUp, ThumbsDown, Clock, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -7,44 +7,73 @@ import { Progress } from "@/components/ui/progress";
 import { formatDistanceToNow } from "date-fns";
 import { motion } from "framer-motion";
 
+interface Proposer {
+  username: string;
+  walletAddress: string;
+}
+
+interface Proposal {
+  id: string;
+  title: string;
+  description: string;
+  proposer: Proposer;
+  votesFor: number;
+  votesAgainst: number;
+  deadline: string | Date;
+  status: "active" | "passed" | "rejected" | "expired";
+  userVote?: boolean | null;
+}
+
 interface DAOProposalProps {
-  proposal: {
-    id: string;
-    title: string;
-    description: string;
-    proposer: {
-      username: string;
-      walletAddress: string;
-    };
-    votesFor: number;
-    votesAgainst: number;
-    deadline: Date;
-    status: string;
-    userVote?: boolean | null;
-  };
+  proposal: Proposal;
   onVote: (proposalId: string, vote: boolean) => void;
   currentUserId?: string;
 }
 
+const STATUS_COLORS: Record<Proposal["status"], string> = {
+  active: "bg-success/20 text-success border-success/30",
+  passed: "bg-success/20 text-success border-success/30",
+  rejected: "bg-destructive/20 text-destructive border-destructive/30",
+  expired: "bg-muted/20 text-muted-foreground border-muted/30",
+};
+
 export function DAOProposal({ proposal, onVote, currentUserId }: DAOProposalProps) {
-  const [hasVoted, setHasVoted] = useState(proposal.userVote !== undefined);
-  const totalVotes = proposal.votesFor + proposal.votesAgainst;
-  const forPercentage = totalVotes > 0 ? (proposal.votesFor / totalVotes) * 100 : 0;
-  const againstPercentage = totalVotes > 0 ? (proposal.votesAgainst / totalVotes) * 100 : 0;
+  const [hasVoted, setHasVoted] = useState(() => 
+    proposal.userVote !== undefined && proposal.userVote !== null
+  );
 
-  const handleVote = (vote: boolean) => {
-    if (!currentUserId || hasVoted) return;
-    setHasVoted(true);
-    onVote(proposal.id, vote);
-  };
+  const { totalVotes, forPercentage, againstPercentage, isExpired, formattedDeadline } = useMemo(() => {
+    const total = Math.max(0, proposal.votesFor + proposal.votesAgainst);
+    const deadlineDate = new Date(proposal.deadline);
+    
+    if (isNaN(deadlineDate.getTime())) {
+      console.warn(`Invalid deadline for proposal ${proposal.id}:`, proposal.deadline);
+      return {
+        totalVotes: total,
+        forPercentage: 0,
+        againstPercentage: 0,
+        isExpired: false,
+        formattedDeadline: 'Invalid date',
+      };
+    }
+    
+    return {
+      totalVotes: total,
+      forPercentage: total > 0 ? Math.round((proposal.votesFor / total) * 1000) / 10 : 0,
+      againstPercentage: total > 0 ? Math.round((proposal.votesAgainst / total) * 1000) / 10 : 0,
+      isExpired: deadlineDate.getTime() < Date.now(),
+      formattedDeadline: formatDistanceToNow(deadlineDate, { addSuffix: true }),
+    };
+  }, [proposal.votesFor, proposal.votesAgainst, proposal.deadline, proposal.id]);
 
-  const isExpired = new Date(proposal.deadline) < new Date();
-  const statusColor = {
-    active: "bg-success/20 text-success border-success/30",
-    passed: "bg-success/20 text-success border-success/30",
-    rejected: "bg-destructive/20 text-destructive border-destructive/30",
-    expired: "bg-muted/20 text-muted-foreground border-muted/30",
-  };
+  const handleVote = useCallback(
+    (vote: boolean) => {
+      if (!currentUserId || hasVoted) return;
+      setHasVoted(true);
+      onVote(proposal.id, vote);
+    },
+    [currentUserId, hasVoted, onVote, proposal.id]
+  );
 
   return (
     <motion.div
@@ -70,15 +99,13 @@ export function DAOProposal({ proposal, onVote, currentUserId }: DAOProposalProp
                 <div className="flex items-center gap-1">
                   <Clock className="w-3 h-3" />
                   <span data-testid={`text-deadline-${proposal.id}`}>
-                    {formatDistanceToNow(new Date(proposal.deadline), {
-                      addSuffix: true,
-                    })}
+                    {formattedDeadline}
                   </span>
                 </div>
               </div>
             </div>
             <Badge
-              className={statusColor[proposal.status as keyof typeof statusColor]}
+              className={STATUS_COLORS[proposal.status]}
               data-testid={`badge-status-${proposal.id}`}
             >
               {proposal.status.toUpperCase()}
@@ -95,6 +122,7 @@ export function DAOProposal({ proposal, onVote, currentUserId }: DAOProposalProp
           </p>
 
           <div className="space-y-4">
+            {/* Votes For */}
             <div className="space-y-2">
               <div className="flex items-center justify-between text-sm">
                 <span className="text-muted-foreground flex items-center gap-2">
@@ -105,7 +133,7 @@ export function DAOProposal({ proposal, onVote, currentUserId }: DAOProposalProp
                   className="font-mono font-semibold text-success"
                   data-testid={`text-votes-for-${proposal.id}`}
                 >
-                  {proposal.votesFor} ({forPercentage.toFixed(1)}%)
+                  {proposal.votesFor} ({forPercentage}%)
                 </span>
               </div>
               <Progress
@@ -115,6 +143,7 @@ export function DAOProposal({ proposal, onVote, currentUserId }: DAOProposalProp
               />
             </div>
 
+            {/* Votes Against */}
             <div className="space-y-2">
               <div className="flex items-center justify-between text-sm">
                 <span className="text-muted-foreground flex items-center gap-2">
@@ -125,7 +154,7 @@ export function DAOProposal({ proposal, onVote, currentUserId }: DAOProposalProp
                   className="font-mono font-semibold text-destructive"
                   data-testid={`text-votes-against-${proposal.id}`}
                 >
-                  {proposal.votesAgainst} ({againstPercentage.toFixed(1)}%)
+                  {proposal.votesAgainst} ({againstPercentage}%)
                 </span>
               </div>
               <Progress
@@ -136,6 +165,7 @@ export function DAOProposal({ proposal, onVote, currentUserId }: DAOProposalProp
             </div>
           </div>
 
+          {/* Total Votes and Reward Info */}
           <div className="flex items-center justify-between p-3 backdrop-blur-xl bg-muted/20 rounded-lg border border-muted/30">
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <Users className="w-4 h-4" />
@@ -148,11 +178,11 @@ export function DAOProposal({ proposal, onVote, currentUserId }: DAOProposalProp
             )}
           </div>
 
-          {currentUserId && !isExpired && (
+          {/* Vote Buttons */}
+          {currentUserId && !isExpired && !hasVoted ? (
             <div className="flex gap-3">
               <Button
                 onClick={() => handleVote(true)}
-                disabled={hasVoted}
                 className="flex-1 bg-success/20 border border-success/30 text-success hover:bg-success/30 hover:shadow-[0_0_20px_rgba(16,185,129,0.3)]"
                 data-testid={`button-vote-for-${proposal.id}`}
               >
@@ -161,7 +191,6 @@ export function DAOProposal({ proposal, onVote, currentUserId }: DAOProposalProp
               </Button>
               <Button
                 onClick={() => handleVote(false)}
-                disabled={hasVoted}
                 className="flex-1 bg-destructive/20 border border-destructive/30 text-destructive hover:bg-destructive/30 hover:shadow-[0_0_20px_rgba(239,68,68,0.3)]"
                 data-testid={`button-vote-against-${proposal.id}`}
               >
@@ -169,13 +198,13 @@ export function DAOProposal({ proposal, onVote, currentUserId }: DAOProposalProp
                 Vote Against
               </Button>
             </div>
-          )}
-
-          {hasVoted && (
+          ) : hasVoted ? (
             <p className="text-sm text-center text-muted-foreground">
               You have already voted on this proposal
             </p>
-          )}
+          ) : null}
+
+
         </CardContent>
       </Card>
     </motion.div>
