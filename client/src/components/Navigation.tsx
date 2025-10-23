@@ -25,9 +25,9 @@ export function Navigation({ currentUser, onConnect, onDisconnect }: NavigationP
         <div className="flex items-center justify-between h-16">
           <div className="flex items-center gap-8">
             <Link href="/">
-              <a
+              <div
                 data-testid="link-home"
-                className="flex items-center gap-2 hover:opacity-80 transition-opacity"
+                className="flex items-center gap-2 hover:opacity-80 transition-opacity cursor-pointer"
               >
                 <div className="relative">
                   <div className="absolute inset-0 bg-gradient-to-r from-primary to-accent rounded-lg blur-md opacity-50" />
@@ -55,7 +55,7 @@ export function Navigation({ currentUser, onConnect, onDisconnect }: NavigationP
                     DECENTRALIZED
                   </div>
                 </div>
-              </a>
+              </div>
             </Link>
 
             {currentUser && (
@@ -64,21 +64,23 @@ export function Navigation({ currentUser, onConnect, onDisconnect }: NavigationP
                   const Icon = item.icon;
                   const isActive = location === item.path;
                   return (
-                    <Link key={item.path} href={item.path}>
-                      <Button
-                        variant={isActive ? "secondary" : "ghost"}
-                        size="sm"
-                        data-testid={`link-${item.label.toLowerCase()}`}
-                        className={
-                          isActive
-                            ? "backdrop-blur-xl bg-card/60 border border-primary/30 shadow-[0_0_10px_rgba(139,92,246,0.2)]"
-                            : ""
-                        }
-                      >
-                        <Icon className="w-4 h-4 mr-2" />
-                        {item.label}
-                      </Button>
-                    </Link>
+                    <div key={item.path}>
+                      <Link href={item.path}>
+                        <Button
+                          variant={isActive ? "secondary" : "ghost"}
+                          size="sm"
+                          data-testid={`link-${item.label.toLowerCase()}`}
+                          className={
+                            isActive
+                              ? "backdrop-blur-xl bg-card/60 border border-primary/30 shadow-[0_0_10px_rgba(139,92,246,0.2)]"
+                              : ""
+                          }
+                        >
+                          <Icon className="w-4 h-4 mr-2" />
+                          {item.label}
+                        </Button>
+                      </Link>
+                    </div>
                   );
                 })}
               </div>
