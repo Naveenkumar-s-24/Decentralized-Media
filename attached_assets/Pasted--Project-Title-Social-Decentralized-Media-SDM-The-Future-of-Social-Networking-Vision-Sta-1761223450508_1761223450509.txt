@@ -1,0 +1,280 @@
+🪩 Project Title:
+
+Social Decentralized Media (SDM) – The Future of Social Networking
+
+🧭 Vision Statement:
+
+Create a fully decentralized, censorship-resistant, user-empowering social network built on blockchain and AI that gives users complete control over their content, privacy, and identity — while rewarding engagement with a community-owned token economy.
+
+SDM should feel like a futuristic, glassy Web3 version of Instagram/Twitter that runs on blockchain, uses IPFS for storage, and integrates AI moderation and token incentives.
+
+🧱 1️⃣ Project Overview
+
+Build a complete Web3 social media dApp where:
+
+Every post is stored on IPFS (InterPlanetary File System)
+
+Every user logs in via MetaMask or WalletConnect
+
+Every like/comment triggers smart contract interaction
+
+Tokens are distributed automatically to reward engagement
+
+All rules and moderation are decided by DAO governance
+
+⚙️ 2️⃣ Technology Stack
+Layer	Technology	Purpose
+🖥 Frontend	Next.js (React) + Tailwind CSS + Framer Motion	Futuristic UI with Web3 wallet integration
+⚙️ Backend	Node.js + Express + MongoDB / Replit DB	API gateway, user metadata & off-chain logic
+⛓ Blockchain	Solidity (Hardhat / Remix IDE) + Ethereum testnet	Smart contracts for user, post, and reward logic
+🧠 AI Layer	TensorFlow.js + HuggingFace API	On-device AI for local content filtering (toxicity, spam)
+📦 Storage	IPFS / Pinata	Decentralized content storage (text, images, media)
+🪙 Token System	ERC-20 Token (SDT – Social Decentral Token)	Reward currency for creators and engagement
+🏛 DAO Layer	Snapshot / Aragon Integration	Decentralized moderation and governance voting
+🔒 Security	MetaMask / WalletConnect + JWT	Secure authentication and transaction signing
+🧩 3️⃣ Core Modules and Features
+🏠 A. Home Feed
+
+Displays all posts from blockchain (via event logs).
+
+Each post card shows user avatar, content (IPFS), timestamp, likes, and NFT mint option.
+
+Infinite scroll with lazy loading.
+
+Button: Like, Comment, Mint NFT, Tip User.
+
+👤 B. Profile Module
+
+Shows user info (wallet address, username, bio, total tokens earned).
+
+Tabs: Posts | NFTs | Rewards | DAO Votes.
+
+Edit Profile → stored off-chain in MongoDB.
+
+✍️ C. Create Post
+
+Upload text/image/video → store on IPFS via API.
+
+Get IPFS hash → call smart contract createPost() with that hash.
+
+Smart contract emits event PostCreated(address user, string ipfsHash, uint timestamp).
+
+💬 D. Chat System (Decentralized)
+
+P2P chat using WebRTC + Libp2p with optional encryption.
+
+Messages temporarily cached locally.
+
+💰 E. Rewards Engine
+
+Smart contract automatically distributes SDT tokens when:
+
+A post is created (+2 SDT)
+
+A post receives a like (+1 SDT for author)
+
+A comment is made (+0.5 SDT)
+
+Daily token cap per user to prevent spam.
+
+⚖️ F. DAO Governance
+
+Token holders can create proposals (e.g., flag content, change reward rules).
+
+Voting power = SDT balance.
+
+Backend or subgraph listens to votes and applies decisions.
+
+🧠 G. AI Layer
+
+Uses lightweight AI (TensorFlow.js) to locally detect offensive/spam content.
+
+No central moderation — each device filters independently.
+
+Optional AI-generated tags for posts (#art, #tech, #music).
+
+🎨 H. UI/UX Theme
+
+Dark futuristic interface (glassmorphism).
+
+Transparent panels, neon gradients, soft glows, minimal buttons.
+
+Use Framer Motion for entry transitions and hover animations.
+
+Animated SDM logo with glow pulse.
+
+🧠 4️⃣ Smart Contract Suite (Solidity)
+📜 SDMUser.sol
+
+Registers users by wallet address.
+
+Struct: {address user, string username, string profileHash}
+
+Functions:
+
+registerUser(string memory username, string memory profileHash)
+
+getUser(address user)
+
+📜 SDMPost.sol
+
+Stores post hashes and ownership.
+
+Struct: {uint id, address author, string contentHash, uint likes, uint time}
+
+Events: PostCreated, PostLiked.
+
+Functions:
+
+createPost(string memory contentHash)
+
+likePost(uint postId)
+
+getAllPosts()
+
+📜 SDMToken.sol (ERC-20)
+
+Token name: Social Decentral Token (SDT)
+
+Initial Supply: 10 million SDT
+
+Functions:
+
+rewardUser(address to, uint amount)
+
+burn(uint amount)
+
+DAO uses transferFrom() for proposals.
+
+🧭 5️⃣ Backend (Node.js + Express)
+
+Endpoints:
+
+POST /api/upload → Upload file to IPFS
+GET /api/posts → Fetch posts + metadata
+POST /api/user → Register / Update user data
+POST /api/reward → Trigger smart contract reward
+GET /api/dao → Fetch current DAO proposals
+
+
+Middlewares:
+
+ethers.js connector for blockchain
+
+ipfs-http-client for storage
+
+jsonwebtoken for secure session tracking
+
+🎨 6️⃣ UI Component Structure
+/frontend
+  ├── pages
+  │   ├── index.js            # Home Feed
+  │   ├── profile.js          # Profile Page
+  │   ├── create.js           # Create Post
+  │   ├── dao.js              # Governance
+  │   └── chat.js             # P2P Chat
+  ├── components
+  │   ├── Navbar.jsx
+  │   ├── PostCard.jsx
+  │   ├── WalletConnect.jsx
+  │   ├── CreateModal.jsx
+  │   ├── Loader.jsx
+  │   └── TokenStats.jsx
+  ├── styles
+  │   ├── globals.css
+  │   └── theme.css
+
+🧠 7️⃣ AI Integration Details
+
+TensorFlow.js model: toxicity model for local moderation
+
+Preprocess text before posting; if toxicity > threshold, flag post privately.
+
+Optional content classification model (for hashtags).
+
+HuggingFace API for language moderation and summarization.
+
+🌐 8️⃣ Tokenomics and DAO
+Action	Reward	Token Flow
+Create a Post	+2 SDT	Smart Contract → Author
+Like a Post	+1 SDT to Author	Smart Contract
+Comment	+0.5 SDT	Smart Contract
+Participate in DAO vote	+0.2 SDT	DAO Contract
+Tip another user	Custom	Peer → Peer
+
+DAO Decisions:
+
+Change token reward ratios
+
+Vote on moderation thresholds
+
+Approve verified creators
+
+🧱 9️⃣ Folder & File Structure
+/contracts
+  ├── SDMUser.sol
+  ├── SDMPost.sol
+  ├── SDMToken.sol
+/backend
+  ├── server.js
+  ├── routes/
+  ├── controllers/
+  ├── db.js
+  └── config/
+  └── ipfs.js
+/frontend
+  ├── next.config.js
+  ├── pages/
+  ├── components/
+  └── styles/
+/scripts
+  ├── deploy.js
+  ├── interact.js
+
+🚀 10️⃣ Replit Setup Instructions
+
+Environment Variables:
+
+INFURA_API_KEY=
+PRIVATE_KEY=
+MONGO_URI=
+PINATA_API_KEY=
+PINATA_SECRET_KEY=
+
+
+Commands:
+
+cd backend && npm install
+npm run server
+cd frontend && npm install
+npm run dev
+npx hardhat compile
+npx hardhat deploy
+
+🪩 11️⃣ Future Enhancements (Optional)
+
+Mobile PWA version with offline IPFS caching
+
+Voice post feature using AI-generated subtitles
+
+Cross-chain compatibility (Polygon, Solana bridges)
+
+AI-generated community insights dashboard
+
+Reputation system with on-chain scoring
+
+🧠 12️⃣ Final Expected Outcome
+
+A fully functional Web3 decentralized social media dApp where:
+
+Users connect via wallet instead of username/password
+
+Posts are stored and fetched from IPFS
+
+Smart contracts manage post metadata, likes, and token rewards
+
+The frontend is responsive, animated, and futuristic
+
+Community governs the platform using DAO tokens
+
+The entire project runs end-to-end on Replit

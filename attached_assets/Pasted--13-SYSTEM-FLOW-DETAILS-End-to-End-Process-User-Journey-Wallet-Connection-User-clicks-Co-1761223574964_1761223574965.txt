@@ -1,0 +1,289 @@
+⚡ 13️⃣ SYSTEM FLOW DETAILS (End-to-End Process)
+🧭 User Journey:
+
+Wallet Connection
+
+User clicks “Connect Wallet” → dApp requests connection via MetaMask or WalletConnect.
+
+A cryptographic signature proves identity (no passwords).
+
+Profile Creation
+
+User picks a display name and uploads profile metadata → stored on IPFS.
+
+Smart contract registerUser() maps wallet to IPFS hash.
+
+Posting Content
+
+User uploads an image/video/text → compressed → sent to IPFS.
+
+Returned IPFS hash stored in blockchain via createPost() call.
+
+The blockchain emits a PostCreated event → feed auto-refreshes.
+
+Engagement
+
+Likes/comments trigger blockchain events (PostLiked, CommentAdded).
+
+Each event triggers token rewards via the reward contract.
+
+Feed Rendering
+
+Frontend listens to contract events (via ethers.js) → updates feed in real-time.
+
+Images/videos fetched using IPFS gateway links (like https://ipfs.io/ipfs/{hash}).
+
+Reward Claiming
+
+Users claim pending rewards → smart contract transfers SDT tokens.
+
+Tokens visible in MetaMask as custom ERC-20 assets.
+
+Governance Participation (DAO)
+
+Token holders propose rule changes or flag content.
+
+Votes recorded on-chain → results automatically applied after quorum.
+
+🧩 14️⃣ DATABASE SCHEMA (for off-chain data in MongoDB)
+// User Schema
+{
+  wallet: String,
+  username: String,
+  profileHash: String,
+  joinedAt: Date,
+  totalTokens: Number,
+  reputation: Number
+}
+
+// Post Schema
+{
+  postId: Number,
+  author: String, // wallet address
+  ipfsHash: String,
+  caption: String,
+  likes: Number,
+  comments: [
+    {
+      commenter: String,
+      text: String,
+      timestamp: Date
+    }
+  ],
+  timestamp: Date
+}
+
+// DAO Proposals
+{
+  proposalId: Number,
+  proposer: String,
+  title: String,
+  description: String,
+  votesFor: Number,
+  votesAgainst: Number,
+  deadline: Date,
+  status: String
+}
+
+🔗 15️⃣ BLOCKCHAIN EVENT FLOWS
+🪙 Reward Cycle:
+
+Trigger: User performs an on-chain action (post/like/comment).
+
+Event: Smart contract emits event RewardEligible(address user, uint amount).
+
+Backend Listener: Node.js listens for the event → verifies → calls rewardUser().
+
+Token Transfer: SDT tokens minted/transferred to the user’s wallet.
+
+Dashboard Update: Frontend fetches new balances and updates the token stats UI.
+
+🧠 16️⃣ AI MODERATION PIPELINE
+
+AI ensures decentralized safety without central censorship:
+
+Client-side NLP Model: TensorFlow.js “toxicity” model checks user text locally before upload.
+
+Confidence Threshold: Only blocks posts with ≥ 0.95 toxicity score.
+
+Optional Override: DAO members can review flagged content.
+
+ML Model Update: Periodically updated via IPFS reference to new model weights.
+
+Vision Module (Future): Integrate CLIP or OpenAI Vision API for NSFW image flagging.
+
+🧠 17️⃣ PRIVACY & SECURITY MECHANISMS
+Layer	Security Method
+Wallet Auth	EIP-4361 Sign-In With Ethereum
+Message Encryption	E2EE using AES with key exchange over WebRTC
+Data	IPFS Hash Encryption with user public key
+Smart Contracts	OpenZeppelin audited templates
+Anti-Spam	Rate limiter + token-costed posting (burn small SDT)
+Replay Protection	Nonce-based signature verification
+⚙️ 18️⃣ AUTOMATION & BACKEND SERVICES
+
+Event Listeners:
+Node.js listener for contract events like PostCreated, PostLiked.
+Updates cache and triggers off-chain analytics.
+
+Job Scheduler (Node Cron):
+
+Sync blockchain → MongoDB every 30 mins.
+
+Distribute daily engagement rewards.
+
+Refresh trending post list based on engagement rate.
+
+Analytics Engine:
+
+Calculates top creators and engagement heatmaps.
+
+Feeds data into the “Trending” section of the UI.
+
+📊 19️⃣ TOKEN ECONOMY (Extended)
+Token Utility	Description
+Posting	Optional micro-fee to prevent spam
+Reward	Earned via post interactions
+Governance	Vote weight proportional to SDT balance
+Tipping	Direct peer-to-peer token transfer
+Staking	Lock tokens for reputation boosts
+DAO Power	Long-term holders gain proposal rights
+
+Anti-Inflation Policy:
+10M initial supply + 2% annual inflation; rewards dynamically reduced by DAO vote.
+
+🧱 20️⃣ DEVELOPMENT PIPELINE (CI/CD)
+
+Version Control: GitHub → Git connected with Replit
+
+Continuous Deployment:
+
+Frontend auto-build on Replit after every push
+
+Smart contract redeployment on testnet using Hardhat script
+
+IPFS pinning automated via Pinata API
+
+Testing:
+
+Unit Tests → Mocha + Chai (smart contracts)
+
+Integration Tests → Jest + Supertest (APIs)
+
+UI Tests → Cypress (frontend)
+
+🌍 21️⃣ SCALABILITY ROADMAP
+
+Short-term: Run on Ethereum testnets (Sepolia, Polygon Mumbai).
+
+Medium-term: Layer-2 migration (Optimism / Arbitrum) to reduce gas costs.
+
+Long-term:
+
+Use Ceramic Network for decentralized identity (DID).
+
+Use The Graph for fast blockchain indexing.
+
+Add cross-chain post verification (EVM ↔ Solana bridge).
+
+📱 22️⃣ MOBILE + PWA FEATURES
+
+Add-to-Home-Screen Support
+
+Offline Feed Mode: Cached posts from last sync
+
+Push Notifications: Wallet-based notifications for likes/comments
+
+Biometric Re-login: Optional local unlock instead of re-signing
+
+🧬 23️⃣ COMMUNITY & GROWTH MECHANICS
+
+Referral Codes: On-chain referral bonuses (minted automatically).
+
+Creator Badges: NFT badges earned by verified activity.
+
+Leaderboard: Weekly top creators + token prizes.
+
+Gamification: XP system tied to SDT holding and engagement.
+
+Verified Communities: Themed DAOs (e.g., MusicDAO, TechDAO).
+
+🧾 24️⃣ ETHICS & TRANSPARENCY FRAMEWORK
+
+Open Governance: Every major change requires on-chain voting.
+
+Zero Ads Policy: Monetization via token ecosystem only.
+
+Data Portability: Users can export their full data (IPFS hashes + on-chain records).
+
+Censorship Resistance: No admin override — only DAO consensus.
+
+Environmental Policy: Option for energy-efficient blockchains (Polygon, Base).
+
+🔮 25️⃣ FUTURE AI UPGRADES
+
+Personalized feed ranking powered by local machine learning models (no central AI).
+
+AI-driven recommendation DAO — users vote on which model governs ranking.
+
+Speech-to-Post feature: Users speak posts; on-device ASR converts voice to text securely.
+
+AI summarizer bot: Generates daily digest of trending content.
+
+🧠 26️⃣ SMART CONTRACT INTERACTION FLOW EXAMPLE
+Frontend (React)
+↓
+Ethers.js provider connects MetaMask
+↓
+Upload media → get IPFS hash
+↓
+Call createPost(hash)
+↓
+Smart Contract emits PostCreated(author, hash)
+↓
+Backend listener updates MongoDB + analytics
+↓
+Frontend feed auto-refreshes (event-driven)
+↓
+Reward distributed via SDMToken.sol → user's wallet
+
+🧰 27️⃣ SAMPLE ENVIRONMENT VARIABLES (.env)
+INFURA_API_KEY=your_infura_key
+PRIVATE_KEY=your_wallet_private_key
+MONGO_URI=mongodb+srv://username:password@cluster
+PINATA_API_KEY=your_pinata_key
+PINATA_SECRET_KEY=your_pinata_secret
+PORT=5000
+NETWORK=sepolia
+
+🧩 28️⃣ DEVELOPMENT ROLES (For team setup)
+Role	Responsibilities
+Blockchain Dev	Solidity smart contracts, Hardhat setup
+Full-stack Dev	Node.js APIs, Web3 integration
+Frontend Dev	React, Tailwind, Framer Motion
+AI Engineer	Integrate TensorFlow.js + moderation logic
+Designer	UX/UI mockups with futuristic neon-glass theme
+Community Manager	Token distribution, DAO onboarding
+💼 29️⃣ USE CASES
+
+Artists mint posts as NFTs directly.
+
+Activists share information without censorship.
+
+Educators earn tokens for high engagement.
+
+Communities create sub-DAOs for governance.
+
+Brands run token-gated promotions (Web3 marketing).
+
+🌟 30️⃣ EXPECTED FINAL OUTPUT
+
+A decentralized, Web3-based, AI-enhanced social platform where:
+
+Every post is blockchain-backed and user-owned.
+
+Every interaction has tokenized value.
+
+Every decision is made through DAO consensus.
+
+The system scales seamlessly on Replit using full-stack Web3 architecture.
